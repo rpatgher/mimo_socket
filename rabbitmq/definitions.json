@@ -1,0 +1,35 @@
+{
+  "users": [
+    { "name": "app_user", "password": "app_pass_1234", "tags": "" }
+  ],
+  "vhosts": [
+    { "name": "app" }
+  ],
+  "permissions": [
+    { "user": "app_user", "vhost": "app", "configure": ".*", "write": ".*", "read": ".*" }
+  ],
+  "exchanges": [
+    { "name": "events",     "vhost": "app", "type": "topic", "durable": true },
+    { "name": "events.dlx", "vhost": "app", "type": "topic", "durable": true }
+  ],
+  "queues": [
+    { "name": "q.events.dlq",       "vhost": "app", "durable": true },
+    {
+      "name": "q.events.retry.5s",
+      "vhost": "app",
+      "durable": true,
+      "arguments": { "x-message-ttl": 5000,  "x-dead-letter-exchange": "events" }
+    },
+    {
+      "name": "q.events.retry.30s",
+      "vhost": "app",
+      "durable": true,
+      "arguments": { "x-message-ttl": 30000, "x-dead-letter-exchange": "events" }
+    }
+  ],
+  "bindings": [
+    { "vhost": "app", "source": "events",     "destination": "q.events.dlq",       "destination_type": "queue", "routing_key": "dlq.#" },
+    { "vhost": "app", "source": "events.dlx", "destination": "q.events.retry.5s",  "destination_type": "queue", "routing_key": "retry.5s.#" },
+    { "vhost": "app", "source": "events.dlx", "destination": "q.events.retry.30s", "destination_type": "queue", "routing_key": "retry.30s.#" }
+  ]
+}

@@ -1,0 +1,5 @@
+docker compose up -d
+
+docker compose down -v
+
+docker exec -it rabbit rabbitmqadmin -u admin -p admin1234 import /etc/rabbitmq/definitions.json
